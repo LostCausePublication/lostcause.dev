@@ -27,6 +27,8 @@
 <script>
 	const MIN_SCALE = 1;
 	const MAX_SCALE = 4;
+	// Large images can zoom past MAX_SCALE, up to this multiple of their natural size.
+	const NATURAL_ZOOM = 2;
 	const ZOOM_STEP = 1.25;
 	const WHEEL_SENSITIVITY = 0.0015;
 
@@ -44,17 +46,7 @@
 		let translateY = 0;
 		let opener: HTMLImageElement | null = null;
 		let previousOverflow = '';
-		let suppressClick = false;
-		let suppressTimer = 0;
 		let requestId = 0;
-
-		const armSuppressClick = () => {
-			suppressClick = true;
-			window.clearTimeout(suppressTimer);
-			suppressTimer = window.setTimeout(() => {
-				suppressClick = false;
-			}, 0);
-		};
 
 		const pointers = new Map<number, { x: number; y: number }>();
 		let drag: { id: number; x: number; y: number; tx: number; ty: number } | null = null;
@@ -98,10 +90,17 @@
 			return bestUrl || image.currentSrc || image.src;
 		};
 
+		const maxScale = () => {
+			const fitted = lightboxImage.offsetWidth;
+			const natural = lightboxImage.naturalWidth;
+			if (!fitted || !natural) return MAX_SCALE;
+			return Math.max(MAX_SCALE, (natural / fitted) * NATURAL_ZOOM);
+		};
+
 		const render = () => {
 			lightboxImage.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
 			const zoomed = scale > MIN_SCALE + 0.001;
-			zoomInButton.disabled = scale >= MAX_SCALE - 0.001;
+			zoomInButton.disabled = scale >= maxScale() - 0.001;
 			zoomOutButton.disabled = !zoomed;
 			resetButton.disabled = !zoomed && Math.abs(translateX) < 0.5 && Math.abs(translateY) < 0.5;
 			stage.dataset.zoomed = zoomed ? 'true' : 'false';
@@ -125,7 +124,7 @@
 			const rect = stage.getBoundingClientRect();
 			const originX = rect.left + rect.width / 2;
 			const originY = rect.top + rect.height / 2;
-			const next = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+			const next = clamp(nextScale, MIN_SCALE, maxScale());
 			const ratio = baseScale === 0 ? 1 : next / baseScale;
 			translateX = baseX * ratio + (clientX - originX) * (1 - ratio);
 			translateY = baseY * ratio + (clientY - originY) * (1 - ratio);
@@ -233,16 +232,6 @@
 			resetZoom();
 		});
 
-		stage.addEventListener('click', (event) => {
-			if (suppressClick) {
-				suppressClick = false;
-				window.clearTimeout(suppressTimer);
-				return;
-			}
-
-			if (event.target === stage) dialog.close();
-		});
-
 		dialog.addEventListener('keydown', (event) => {
 			if (event.key !== 'Escape' || !dialog.open) return;
 			event.preventDefault();
@@ -275,7 +264,6 @@
 					tx: translateX,
 					ty: translateY,
 				};
-				armSuppressClick();
 				return;
 			}
 
@@ -302,7 +290,6 @@
 					(first.x + second.x) / 2,
 					(first.y + second.y) / 2,
 				);
-				armSuppressClick();
 				stage.dataset.panning = 'true';
 				return;
 			}
@@ -311,10 +298,7 @@
 
 			const deltaX = event.clientX - drag.x;
 			const deltaY = event.clientY - drag.y;
-			if (Math.hypot(deltaX, deltaY) > 3) {
-				armSuppressClick();
-				stage.dataset.panning = 'true';
-			}
+			if (Math.hypot(deltaX, deltaY) > 3) stage.dataset.panning = 'true';
 
 			translateX = drag.tx + deltaX;
 			translateY = drag.ty + deltaY;
@@ -323,11 +307,7 @@
 		});
 
 		stage.addEventListener('pointerup', endPointer);
-		stage.addEventListener('pointercancel', (event) => {
-			endPointer(event);
-			suppressClick = false;
-			window.clearTimeout(suppressTimer);
-		});
+		stage.addEventListener('pointercancel', endPointer);
 
 		dialog.addEventListener(
 			'wheel',
@@ -335,11 +315,27 @@
 				if (!dialog.open) return;
 				event.preventDefault();
 
-				let delta = event.deltaY;
-				if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
-				if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= stage.clientHeight;
+				let unit = 1;
+				if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) unit = 16;
+				if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) unit = stage.clientHeight;
 
-				zoomAt(scale * Math.exp(-delta * WHEEL_SENSITIVITY), event.clientX, event.clientY);
+				// Ctrl/Cmd + wheel (and trackpad pinch, which browsers report with ctrlKey) zooms.
+				if (event.ctrlKey || event.metaKey) {
+					zoomAt(scale * Math.exp(-event.deltaY * unit * WHEEL_SENSITIVITY), event.clientX, event.clientY);
+					return;
+				}
+
+				// A plain wheel or two-finger swipe moves the image.
+				let deltaX = event.deltaX * unit;
+				let deltaY = event.deltaY * unit;
+				if (event.shiftKey && deltaX === 0) {
+					deltaX = deltaY;
+					deltaY = 0;
+				}
+				translateX -= deltaX;
+				translateY -= deltaY;
+				clampPan();
+				render();
 			},
 			{ passive: false },
 		);

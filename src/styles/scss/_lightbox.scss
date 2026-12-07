@@ -45,9 +45,9 @@
 .lightbox__image {
 	display: block;
 	width: auto;
-	max-width: calc(100% - 2rem);
+	max-width: calc(100vw - 2rem);
 	height: auto;
-	max-height: calc(100% - 8.5rem);
+	max-height: calc(100dvh - 8.5rem);
 	object-fit: contain;
 	transform-origin: center center;
 	user-select: none;
