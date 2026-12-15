@@ -4,6 +4,7 @@ import PostLayout from '../../components/layout/PostLayout.astro';
 import PostHeader from '../../components/blog/PostHeader.astro';
 import PostAuthorFooter from '../../components/blog/PostAuthorFooter.astro';
 import PostComments from '../../components/blog/PostComments.astro';
+import GlossaryCallout from '../../components/glossary/GlossaryCallout.astro';
 import { getCollection, render } from 'astro:content';
 import { getAuthorSlug, getAuthorsBySlugs } from '../../lib/authors';
 import { getPostSlug } from '../../lib/blog';
@@ -62,7 +63,7 @@ const ogImage = getPostOgImage(ogImagePath);
 	<article>
 		<PostHeader post={post} />
 		<div class="prose">
-			<Content />
+			<Content components={{ GlossaryCallout }} />
 		</div>
 		<PostAuthorFooter authorSlugs={post.data.authors} />
 		<PostComments term={`/blog/${slug}/`} />

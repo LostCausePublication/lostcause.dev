@@ -39,6 +39,15 @@ export function glossaryTermPath(id: string): string {
 	return `/glossary/${id}/`;
 }
 
+/** Plain-text stand-in for a `<GlossaryCallout>` used in Markdown mirrors. */
+export function glossaryCalloutMarkdown(id: string): string | undefined {
+	const term = getGlossaryTerm(id);
+	if (!term) return undefined;
+
+	const url = getCanonicalUrl(glossaryTermPath(term.id));
+	return `**${term.term}.** ${term.explanation}\n\n[Open in the glossary](${url})`;
+}
+
 export function glossaryCategoryPath(id: string): string {
 	return `/glossary/category/${id}/`;
 }

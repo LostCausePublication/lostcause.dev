@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { glossaryCalloutMarkdown } from './glossary';
 import { SITE } from './site';
 
 export type LlmPost = {
@@ -86,7 +87,7 @@ function parsePost(raw: string, slug: string): LlmPost & { draft: boolean } {
 		pubDate: requiredScalar(data, 'pubDate', slug),
 		updatedDate: scalar(data, 'updatedDate'),
 		categories: list(data, 'categories', slug),
-		body,
+		body: expandGlossaryCallouts(body),
 		draft: draftValue === 'true',
 	};
 }
@@ -152,6 +153,14 @@ function stripQuotes(value: string): string {
 		return value.slice(1, -1);
 	}
 	return value;
+}
+
+function expandGlossaryCallouts(body: string): string {
+	return body.replace(/<GlossaryCallout\s+id=(?:"([^"]+)"|'([^']+)')\s*\/>/g, (match, doubleQuoted: string | undefined, singleQuoted: string | undefined) => {
+		const id = doubleQuoted ?? singleQuoted;
+		if (!id) return match;
+		return glossaryCalloutMarkdown(id) ?? match;
+	});
 }
 
 function escapeLinkText(value: string): string {

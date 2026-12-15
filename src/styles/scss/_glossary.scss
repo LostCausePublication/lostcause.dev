@@ -95,6 +95,40 @@
 	line-height: 1.5;
 }
 
+.glossary-callout {
+	padding: 1.25rem;
+	border: 1px solid $color-border;
+	background-color: $color-white;
+}
+
+.glossary-callout__kicker {
+	font-family: $font-mono;
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: $color-muted;
+}
+
+.glossary-callout__term {
+	margin-top: 0.35rem;
+	font-family: $font-sans;
+	font-size: 1.25rem;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.glossary-callout__explanation {
+	margin-top: 0.75rem;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+}
+
+.glossary-callout__more {
+	margin-top: 0.75rem;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
 .glossary-empty {
 	margin-top: 1rem;
 	font-size: 0.9375rem;
