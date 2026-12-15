@@ -1,0 +1,23 @@
+---
+import { getGlossaryTerm, glossaryTermPath } from '../../lib/glossary';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const term = getGlossaryTerm(id);
+
+if (!term) {
+	throw new Error(`Unknown glossary term "${id}"`);
+}
+---
+
+<aside class="glossary-callout">
+	<p class="glossary-callout__kicker">Glossary</p>
+	<p class="glossary-callout__term">{term.term}</p>
+	<p class="glossary-callout__explanation">{term.explanation}</p>
+	<p class="glossary-callout__more">
+		<a href={glossaryTermPath(term.id)}>Open in the glossary</a>
+	</p>
+</aside>

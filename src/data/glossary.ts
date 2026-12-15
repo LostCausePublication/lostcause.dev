@@ -609,5 +609,16 @@ export const glossaryTerms: GlossaryTerm[] = [
 	explanation: 'MBOX is a simple, widely supported file format for storing email messages. Every message in a mailbox is saved one after another in a single plain-text file, usually ending in .mbox. Major email platforms use it to export and back up emails, such as Gmail, Outlook, and Apple Mail.',
 	categories: ['email'],
 	related: ['https://en.wikipedia.org/wiki/Mbox'],
- }
+ },
+ {
+	id: 'rabbitmq',
+	term: 'RabbitMQ',
+	explanation:
+		'An open-source message broker that implements the Advanced Message Queuing Protocol (AMQP). It delivers messages from a publisher to a consumer through a queue, and the queue stores each message until a consumer is ready to process it.',
+	categories: ['backend', 'devops'],
+	related: [
+		'https://www.rabbitmq.com/',
+		'https://en.wikipedia.org/wiki/RabbitMQ',
+	],
+ },
 ];
