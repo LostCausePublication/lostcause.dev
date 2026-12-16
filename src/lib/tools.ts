@@ -5,7 +5,7 @@ export type Tool = CollectionEntry<'tools'>;
 
 /**
  * Tool logos live in `src/assets/tools/` and are referenced from frontmatter,
- * e.g. `avatar: assets/tools/instavisuals.png`. They go through Astro's asset
+ * e.g. `avatar: assets/tools/photos.png`. They go through Astro's asset
  * pipeline so they are hashed, optimized, and emitted to `_astro/`.
  */
 const toolAvatars = import.meta.glob<{ default: ImageMetadata }>(
