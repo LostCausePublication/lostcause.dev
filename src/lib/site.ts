@@ -33,6 +33,7 @@ export const TAGLINES = [
 
 export const NAV_LINKS = [
 	{ href: '/', label: 'Home' },
+	{ href: '/about/', label: 'About' },
 	{ href: '/blog/', label: 'Blog' },
 	{ href: '/glossary/', label: 'Glossary' },
 	{ href: '/authors/', label: 'Authors' },
