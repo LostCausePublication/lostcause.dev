@@ -27,7 +27,13 @@ export const NAV_LINKS = [
 	{ href: '/glossary/', label: 'Glossary' },
 	{ href: '/authors/', label: 'Authors' },
 	{ href: '/tools/', label: 'Tools' },
+	
+] as const;
+
+export const FOOTER_NAV_LINKS = [
+	...NAV_LINKS,
 	{ href: '/media-kit/', label: 'Media kit' },
+	{ href: '/contributors/', label: 'Contributors' },
 ] as const;
 
 export const SOCIAL_LINKS = [
