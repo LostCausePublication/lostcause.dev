@@ -1,20 +1,17 @@
 export const SITE = {
 	name: 'Lost Cause Publication',
-	tagline: 'AI does it faster, but this is more fun',
+	tagline: 'For developers who still read the source code.',
 	description:
-		'A not-so-serious coding publication about JavaScript/TypeScript ecosystem, open-source projects and CLI tools.',
+		'Lost Cause is a coding publication for developers who still read the source code: backend architecture, frontend at scale and DevOps.',
 	keywords: [
-		'JavaScript',
+		'backend',
+		'frontend',
 		'TypeScript',
-		'JavaScript ecosystem',
-		'TypeScript ecosystem',
-		'open-source projects',
-		'open source',
-		'CLI tools',
-		'developer tools',
-		'web development',
-		'programming',
-		'coding publication',
+		'software architecture',
+		'DevOps',
+		'production software',
+		'microservices',
+		'developers',
 	],
 	url: 'https://lostcause.dev',
 	themeColor: '#f9f7f2',
@@ -23,14 +20,6 @@ export const SITE = {
 	twitterUrl: 'https://x.com/lostcausedotdev',
 } as const;
 
-export const TAGLINES = [
-	'AI does it faster, but this is more fun',
-	'Building things nobody asked for',
-	'Code for no good reason',
-	'Learning to code, apparently',
-	'AI writes code. We pretend to understand it',
-] as const;
-
 export const NAV_LINKS = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about/', label: 'About' },
@@ -38,6 +27,7 @@ export const NAV_LINKS = [
 	{ href: '/glossary/', label: 'Glossary' },
 	{ href: '/authors/', label: 'Authors' },
 	{ href: '/tools/', label: 'Tools' },
+	{ href: '/media-kit/', label: 'Media kit' },
 ] as const;
 
 export const SOCIAL_LINKS = [

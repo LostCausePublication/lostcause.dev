@@ -29,4 +29,4 @@ I'm [Razvan](https://razvan.page/), a full-stack engineer with 10+ years of buil
 
 Have something you learned from a real project, or a deep dive into a tool you use every day? Lost Cause is open to guest writers. [Get in touch](/contributors/).
 
-Join the lost causes. ⚔️
+Join the lost causes 🏴
