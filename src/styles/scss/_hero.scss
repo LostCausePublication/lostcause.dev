@@ -25,7 +25,7 @@
 	margin-bottom: 1.25rem;
 	color: $color-accent;
 	font-family: $font-mono;
-	font-size: 0.75rem;
+	font-size: 0.875rem;
 	letter-spacing: 0.05em;
 	line-height: 1.4;
 	text-transform: uppercase;
@@ -36,7 +36,7 @@
 }
 
 .hero__title {
-	max-width: 8.45em;
+	max-width: 11em;
 	font-size: clamp(2.85rem, 5.5vw, 5.15rem);
 	font-weight: 800;
 	letter-spacing: -0.04em;

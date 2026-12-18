@@ -40,7 +40,7 @@ const SITE_TITLE_SUFFIX = ` | ${SITE.name}`;
 
 export function getPageTitle(title: string): string {
 	if (title === SITE.name) {
-		return `${SITE.name} | Coding Publication`;
+		return `${SITE.name} | ${SITE.tagline.replace(/\.$/, '')}`;
 	}
 
 	return `${title}${SITE_TITLE_SUFFIX}`;

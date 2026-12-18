@@ -1,5 +1,9 @@
 @use 'variables' as *;
 
+.prose--measure {
+	max-width: 40rem;
+}
+
 .prose {
 	font-size: 1.0625rem;
 	line-height: 1.7;

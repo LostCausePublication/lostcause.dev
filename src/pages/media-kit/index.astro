@@ -1,0 +1,157 @@
+---
+import PageLayout from '../../components/layout/PageLayout.astro';
+import { BRAND, BRAND_PALETTES } from '../../lib/brand';
+import { getCanonicalUrl, webPageJsonLd } from '../../lib/seo';
+
+const title = 'Media kit';
+const description = `Colors, fonts, and logos for writing about ${BRAND.name}.`;
+const canonicalPath = '/media-kit/';
+
+const logos = [
+	{
+		src: BRAND.assets.mark,
+		file: 'mark.png',
+		label: 'On a light background',
+		alt: `${BRAND.name} mark on a light background`,
+		theme: 'light',
+		kind: 'mark',
+	},
+	{
+		src: BRAND.assets.mark,
+		file: 'mark.png',
+		label: 'On a dark background',
+		alt: `${BRAND.name} mark on a dark background`,
+		theme: 'dark',
+		kind: 'mark',
+	},
+	{
+		src: BRAND.assets.wordmarkLight,
+		file: 'wordmark-light.svg',
+		label: 'Wordmark for light backgrounds',
+		alt: `${BRAND.wordmark} wordmark for light backgrounds`,
+		theme: 'light',
+		kind: 'wordmark',
+	},
+	{
+		src: BRAND.assets.wordmarkDark,
+		file: 'wordmark-dark.svg',
+		label: 'Wordmark for dark backgrounds',
+		alt: `${BRAND.wordmark} wordmark for dark backgrounds`,
+		theme: 'dark',
+		kind: 'wordmark',
+	},
+	{
+		src: BRAND.assets.logoLight,
+		file: 'logo-light.svg',
+		label: 'Lockup for light backgrounds',
+		alt: `${BRAND.name} logo for light backgrounds`,
+		theme: 'light',
+		kind: 'lockup',
+	},
+	{
+		src: BRAND.assets.logoDark,
+		file: 'logo-dark.svg',
+		label: 'Lockup for dark backgrounds',
+		alt: `${BRAND.name} logo for dark backgrounds`,
+		theme: 'dark',
+		kind: 'lockup',
+	},
+] as const;
+
+const files = [
+	{ href: BRAND.assets.mark, name: 'mark.png', detail: 'Hooded figure, in a circle' },
+	{ href: BRAND.assets.wordmarkLight, name: 'wordmark-light.svg', detail: 'Wordmark for light backgrounds' },
+	{ href: BRAND.assets.wordmarkDark, name: 'wordmark-dark.svg', detail: 'Wordmark for dark backgrounds' },
+	{ href: BRAND.assets.logoLight, name: 'logo-light.svg', detail: 'Mark and wordmark for light backgrounds' },
+	{ href: BRAND.assets.logoDark, name: 'logo-dark.svg', detail: 'Mark and wordmark for dark backgrounds' },
+	{ href: BRAND.assets.brand, name: 'brand.json', detail: 'Name, colors, fonts, and asset URLs' },
+] as const;
+---
+
+<PageLayout
+	seo={{
+		title,
+		description,
+		canonicalPath,
+		jsonLd: webPageJsonLd({
+			name: title,
+			description,
+			url: getCanonicalUrl(canonicalPath),
+		}),
+	}}
+	breadcrumbs={[{ label: title }]}
+>
+	<article class="page-section prose kit">
+		<p class="kit-eyebrow">Press</p>
+		<h1 class="page-section__title">{title}</h1>
+		<p>
+			Colors, fonts, and logos for writing about the publication. The same facts are in <a href={BRAND.assets.brand}>brand.json</a>.
+		</p>
+
+		<h2>Logo</h2>
+		<p>
+			The mark is the hooded figure, in a circle on the paper color. It is the same file on light and dark backgrounds. The wordmark is set in Bricolage Grotesque. LOSTCAUSE. uses the ink color. DEV uses the accent.
+		</p>
+		<p>Use the light wordmark and lockup on light backgrounds, and the dark ones on dark backgrounds.</p>
+		<ul class="kit-grid kit-logos">
+			{
+				logos.map((logo) => (
+					<li class:list={['kit-logo', `kit-logo--${logo.kind}`]}>
+						<div class:list={['kit-logo-tile', `kit-logo-tile--${logo.theme}`]}>
+							<img src={logo.src} alt={logo.alt} />
+						</div>
+						<p class="kit-logo-caption">
+							<a href={logo.src} download={logo.file}>
+								{logo.file}
+							</a>
+							<span>{logo.label}</span>
+						</p>
+					</li>
+				))
+			}
+		</ul>
+
+		<h2>Type</h2>
+		<p>Text is Bricolage Grotesque. Navigation, labels, and code use Share Tech Mono. Both are served from this site.</p>
+		<ul>
+			<li>Text. <code>{BRAND.fonts.text}</code></li>
+			<li>Text weights. 500 to 800. The wordmark is 800.</li>
+			<li>Mono. <code>{BRAND.fonts.mono}</code></li>
+		</ul>
+
+		<h2>Color</h2>
+		<p>Red is the accent: DEV in the wordmark, links, and the current page. Light and dark each have their own ink, paper, and accent.</p>
+		{
+			BRAND_PALETTES.map((palette) => (
+				<div class="kit-palette">
+					<h3 class="kit-palette-name">{palette.name}</h3>
+					<ul class="kit-grid kit-colors">
+						{palette.colors.map((color) => (
+							<li class="kit-color">
+								<span class="kit-chip" style={`background:${color.hex}`} />
+								<p>
+									<strong>{color.name}</strong>
+									<code>{color.hex}</code>
+								</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+
+		<h2>Files</h2>
+		<ul class="kit-grid kit-files">
+			{
+				files.map((file) => (
+					<li class="kit-file">
+						<a href={file.href} download={file.name}>
+							{file.name}
+						</a>
+						<span>{file.detail}</span>
+					</li>
+				))
+			}
+		</ul>
+	</article>
+</PageLayout>

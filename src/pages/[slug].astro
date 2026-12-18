@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import PageLayout from '../components/layout/PageLayout.astro';
+import { getCanonicalUrl, webPageJsonLd } from '../lib/seo';
+
+export async function getStaticPaths() {
+	const pages = await getCollection('pages');
+
+	return pages.map((page) => ({
+		params: { slug: page.id.replace(/\.md$/, '') },
+		props: { page },
+	}));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const slug = page.id.replace(/\.md$/, '');
+const title = page.data.title;
+const description = page.data.description;
+const canonicalPath = `/${slug}/`;
+const breadcrumb = slug.charAt(0).toUpperCase() + slug.slice(1);
+---
+
+<PageLayout
+	seo={{
+		title,
+		description,
+		canonicalPath,
+		markdownPath: `/${slug}/index.md`,
+		jsonLd: webPageJsonLd({
+			name: title,
+			description,
+			url: getCanonicalUrl(canonicalPath),
+		}),
+	}}
+	breadcrumbs={[{ label: breadcrumb }]}
+>
+	<article class="page-section">
+		<h1 class="page-section__title">{title}</h1>
+		<div class="prose prose--measure">
+			<Content />
+		</div>
+	</article>
+</PageLayout>

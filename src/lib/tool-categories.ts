@@ -55,6 +55,12 @@ export const TOOL_CATEGORY_GROUPS: ToolCategoryGroup[] = [
 				description: 'Convert mailbox exports and work with email.',
 				icon: 'assets/tools/categories/emails.svg',
 			},
+			{
+				id: 'documents',
+				label: 'Documents',
+				description: 'Create invoices and other documents in the browser.',
+				icon: 'assets/tools/categories/documents.svg',
+			},
 		],
 	},
 ];

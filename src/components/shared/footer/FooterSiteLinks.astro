@@ -1,5 +1,5 @@
 ---
-import { NAV_LINKS } from '../../../lib/site';
+import { FOOTER_NAV_LINKS } from '../../../lib/site';
 
 const currentPath = Astro.url.pathname;
 ---
@@ -8,7 +8,7 @@ const currentPath = Astro.url.pathname;
 	<h2 class="footer-column__title">Pages</h2>
 	<ul class="footer-nav">
 		{
-			NAV_LINKS.map(({ href, label }) => {
+			FOOTER_NAV_LINKS.map(({ href, label }) => {
 				const isActive =
 					href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
 

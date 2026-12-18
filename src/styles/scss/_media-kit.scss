@@ -1,0 +1,174 @@
+@use 'variables' as *;
+
+.kit {
+	max-width: 46rem;
+
+	> .page-section__title {
+		margin-top: 0;
+	}
+}
+
+.kit-eyebrow {
+	margin: 0 0 0.5rem;
+	color: $color-accent;
+	font-family: $font-mono;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.kit-palette-name {
+	margin: 0 0 0.75rem;
+	font-size: 1.125rem;
+}
+
+.prose.kit .kit-grid {
+	margin-top: 1rem;
+	padding: 0;
+	list-style: none;
+
+	li + li {
+		margin-top: 0;
+	}
+}
+
+.kit-logos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem 1rem;
+	align-items: flex-start;
+}
+
+.kit-logo {
+	min-width: 0;
+}
+
+.kit-logo--wordmark,
+.kit-logo--lockup {
+	flex: 1 1 100%;
+}
+
+.kit-logo-tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	border: 1px solid transparent;
+
+	img {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		height: auto;
+	}
+}
+
+.prose.kit .kit-logo-tile img {
+	margin: 0;
+}
+
+.kit-logo--mark {
+	flex: 0 0 auto;
+}
+
+.prose.kit .kit-logo--mark img {
+	width: 8rem;
+}
+
+.prose.kit .kit-logo--wordmark img,
+.prose.kit .kit-logo--lockup img {
+	width: 100%;
+	margin: 0;
+}
+
+.kit-logo-tile--light {
+	background: #f9f7f2;
+	border-color: fade(#1b1a1b, 0.15);
+}
+
+.kit-logo-tile--dark {
+	background: #151415;
+	border-color: fade(#f9f7f2, 0.18);
+}
+
+.kit-logo-caption {
+	display: grid;
+	gap: 0.1rem;
+	margin: 0.5rem 0 0;
+	font-size: 0.8125rem;
+
+	a {
+		font-family: $font-mono;
+	}
+
+	span {
+		color: $color-muted;
+	}
+}
+
+.kit-logo--lockup .kit-logo-caption {
+	@media (min-width: 40rem) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+}
+
+.kit-colors {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
+	gap: 0.75rem;
+}
+
+.kit-color {
+	overflow: hidden;
+	border: 1px solid $color-border;
+	background: $color-white;
+
+	p {
+		display: grid;
+		margin: 0;
+		padding: 0.55rem 0.75rem 0.7rem;
+		font-size: 0.8125rem;
+		line-height: 1.35;
+	}
+
+	code {
+		justify-self: start;
+		margin-top: 0.15rem;
+	}
+}
+
+.kit-chip {
+	display: block;
+	height: 4.25rem;
+	box-shadow: inset 0 0 0 1px $color-border;
+}
+
+.kit-files {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.kit-file {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid $color-border;
+	background: $color-white;
+	font-size: 0.875rem;
+
+	a {
+		font-family: $font-mono;
+	}
+
+	span {
+		color: $color-muted;
+	}
+}

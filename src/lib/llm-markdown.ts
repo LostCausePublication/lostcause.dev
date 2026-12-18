@@ -13,10 +13,21 @@ export type LlmPost = {
 	body: string;
 };
 
+export type LlmPage = {
+	slug: string;
+	title: string;
+	description: string;
+	body: string;
+};
+
 type Frontmatter = Record<string, string | string[]>;
 
 export function blogDir(projectRoot: string): string {
 	return path.join(projectRoot, 'src/content/blog');
+}
+
+export function pagesDir(projectRoot: string): string {
+	return path.join(projectRoot, 'src/content/pages');
 }
 
 export async function loadPublishedPosts(projectRoot: string): Promise<LlmPost[]> {
@@ -40,14 +51,48 @@ export async function loadPublishedPosts(projectRoot: string): Promise<LlmPost[]
 	return posts;
 }
 
-export function renderLlmsTxt(posts: LlmPost[]): string {
-	const lines = [`# ${SITE.name}`, '', `> ${SITE.description}`, '', '## Blog', ''];
+export async function loadPages(projectRoot: string): Promise<LlmPage[]> {
+	const dir = pagesDir(projectRoot);
+	let entries;
+
+	try {
+		entries = await readdir(dir, { withFileTypes: true });
+	} catch (error) {
+		if (isNotFound(error)) return [];
+		throw error;
+	}
+
+	const pages: LlmPage[] = [];
+
+	for (const entry of entries) {
+		if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+
+		const slug = entry.name.replace(/\.md$/, '');
+		const raw = await readFile(path.join(dir, entry.name), 'utf8');
+		pages.push(parsePage(raw, slug));
+	}
+
+	pages.sort((a, b) => a.slug.localeCompare(b.slug));
+	return pages;
+}
+
+export function renderLlmsTxt(posts: LlmPost[], pages: LlmPage[] = []): string {
+	const lines = [`# ${SITE.name}`, '', `> ${SITE.description}`, ''];
+
+	if (pages.length > 0) {
+		lines.push('## Pages', '');
+
+		for (const page of pages) {
+			lines.push(llmLink(page.title, `${SITE.url}/${page.slug}/index.md`, page.description));
+		}
+
+		lines.push('');
+	}
+
+	lines.push('## Blog', '');
 
 	for (const post of posts) {
-		const url = `${SITE.url}/blog/${post.slug}/index.md`;
-		const title = escapeLinkText(post.title);
-		const description = post.description.replace(/\s+/g, ' ').trim();
-		lines.push(`- [${title}](${url}): ${description}`);
+		lines.push(llmLink(post.title, `${SITE.url}/blog/${post.slug}/index.md`, post.description));
 	}
 
 	return `${lines.join('\n')}\n`;
@@ -60,6 +105,21 @@ export function renderPostMarkdown(post: LlmPost): string {
 	lines.push(`- Categories: ${post.categories.join(', ')}`);
 	lines.push(`- Canonical: ${SITE.url}/blog/${post.slug}/`);
 	lines.push('', post.body.trim(), '');
+
+	return lines.join('\n');
+}
+
+export function renderPageMarkdown(page: LlmPage): string {
+	const lines = [
+		`# ${page.title}`,
+		'',
+		`> ${page.description}`,
+		'',
+		`- Canonical: ${SITE.url}/${page.slug}/`,
+		'',
+		page.body.trim(),
+		'',
+	];
 
 	return lines.join('\n');
 }
@@ -92,11 +152,22 @@ function parsePost(raw: string, slug: string): LlmPost & { draft: boolean } {
 	};
 }
 
-function parseFrontmatter(raw: string, slug: string): { data: Frontmatter; body: string } {
+function parsePage(raw: string, slug: string): LlmPage {
+	const { data, body } = parseFrontmatter(raw, slug, 'Page');
+
+	return {
+		slug,
+		title: requiredScalar(data, 'title', slug, 'Page'),
+		description: requiredScalar(data, 'description', slug, 'Page'),
+		body: body.trim(),
+	};
+}
+
+function parseFrontmatter(raw: string, slug: string, kind = 'Blog post'): { data: Frontmatter; body: string } {
 	const normalized = raw.replace(/^\uFEFF/, '');
 	const match = normalized.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
 	if (!match) {
-		throw new Error(`Blog post "${slug}" is missing frontmatter`);
+		throw new Error(`${kind} "${slug}" is missing frontmatter`);
 	}
 
 	const data: Frontmatter = {};
@@ -108,7 +179,7 @@ function parseFrontmatter(raw: string, slug: string): { data: Frontmatter; body:
 		const item = line.match(/^\s+-\s+(.*)$/);
 		if (item) {
 			if (!listKey || !Array.isArray(data[listKey])) {
-				throw new Error(`Blog post "${slug}" has a list item without a key: ${line}`);
+				throw new Error(`${kind} "${slug}" has a list item without a key: ${line}`);
 			}
 			data[listKey].push(stripQuotes(item[1].trim()));
 			continue;
@@ -116,7 +187,7 @@ function parseFrontmatter(raw: string, slug: string): { data: Frontmatter; body:
 
 		const field = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
 		if (!field) {
-			throw new Error(`Blog post "${slug}" has an unreadable frontmatter line: ${line}`);
+			throw new Error(`${kind} "${slug}" has an unreadable frontmatter line: ${line}`);
 		}
 
 		listKey = field[1];
@@ -127,9 +198,9 @@ function parseFrontmatter(raw: string, slug: string): { data: Frontmatter; body:
 	return { data, body: normalized.slice(match[0].length) };
 }
 
-function requiredScalar(data: Frontmatter, key: string, slug: string): string {
+function requiredScalar(data: Frontmatter, key: string, slug: string, kind = 'Blog post'): string {
 	const value = scalar(data, key);
-	if (!value) throw new Error(`Blog post "${slug}" is missing ${key}`);
+	if (!value) throw new Error(`${kind} "${slug}" is missing ${key}`);
 	return value;
 }
 
@@ -161,6 +232,12 @@ function expandGlossaryCallouts(body: string): string {
 		if (!id) return match;
 		return glossaryCalloutMarkdown(id) ?? match;
 	});
+}
+
+function llmLink(title: string, url: string, description: string): string {
+	const label = escapeLinkText(title);
+	const summary = description.replace(/\s+/g, ' ').trim();
+	return `- [${label}](${url}): ${summary}`;
 }
 
 function escapeLinkText(value: string): string {
